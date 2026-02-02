@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Часы Грусти Арсена</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: #ff4d4d;
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.7);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Циферблат */
+        .clock-face {
+            width: 300px;
+            height: 300px;
+            border: 10px solid #444;
+            border-radius: 50%;
+            position: relative;
+            background: radial-gradient(circle, #2a2a2a 60%, #000 100%);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        /* Метки 12, 3, 6, 9 */
+        .marker {
+            position: absolute;
+            background: #888;
+            width: 6px;
+            height: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .marker.twelve { top: 10px; background: #ff4d4d; box-shadow: 0 0 10px red; }
+        .marker.six { bottom: 10px; }
+        .marker.three { top: 50%; right: 10px; transform: translateY(-50%) rotate(90deg); }
+        .marker.nine { top: 50%; left: 10px; transform: translateY(-50%) rotate(90deg); }
+
+        /* Стрелка */
+        .hand {
+            width: 6px;
+            height: 130px;
+            background-color: #ff4d4d;
+            position: absolute;
+            left: 50%;
+            bottom: 50%; /* Центр вращения - низ стрелки, который в центре часов */
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.5s cubic-bezier(0.4, 2.08, 0.55, 0.44);
+            box-shadow: 0 0 8px #ff4d4d;
+            border-radius: 5px;
+        }
+        
+        /* Центральная точка */
+        .center-dot {
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        /* Блок управления */
+        .controls {
+            margin-top: 50px;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .status-text {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            min-height: 3rem;
+            color: #ddd;
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: #ff4d4d;
+        }
+
+        .label {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Часы Грусти Арсена</h1>
+
+    <div class="clock-face">
+        <div class="marker twelve"></div>
+        <div class="marker three"></div>
+        <div class="marker six"></div>
+        <div class="marker nine"></div>
+        
+        <div class="hand" id="sadHand"></div>
+        <div class="center-dot"></div>
+    </div>
+
+    <div class="controls">
+        <div class="status-text" id="statusText">Загрузка уровня грусти...</div>
+        
+        <input type="range" id="sadnessRange" min="0" max="60" value="0" step="1">
+        
+        <div class="label">Двигай ползунок: <-- Радость | Печаль --></div>
+    </div>
+
+    <script>
+        const rangeInput = document.getElementById('sadnessRange');
+        const hand = document.getElementById('sadHand');
+        const statusText = document.getElementById('statusText');
+
+        // Функция обновления часов
+        function updateClock(val) {
+            // val идет от 0 (радость) до 60 (минут до полуночи/грусти)
+            // Но в логике "Часов Судного дня":
+            // Если val = 0 (мы далеко от полуночи, на 6 часах) -> угол 180
+            // Если val = 60 (мы в полуночи) -> угол 0
+            
+            // Давай упростим: 
+            // 0 на слайдере = Арсен весел (стрелка на 30 минутах / внизу)
+            // 60 на слайдере = Арсен в депрессии (стрелка на 00 / вверху)
+            
+            // Превращаем 0..60 в градусы.
+            // 0 (слайдер) -> 180 градусов (низ)
+            // 60 (слайдер) -> 0 градусов (верх)
+            // Формула: 180 - (val * 3)
+            
+            const degrees = 180 - (val * 3);
+            hand.style.transform = `translateX(-50%) rotate(${degrees}deg)`;
+            
+            updateText(val);
+        }
+
+        // Тексты состояний
+        function updateText(val) {
+            let text = "";
+            let color = "#fff";
+
+            if (val < 10) {
+                text = "Арсен на чиле. Жизнь прекрасна.";
+                color = "#4dff4d"; // Зеленый
+            } else if (val < 25) {
+                text = "Легкая задумчивость. Кто мы во Вселенной?";
+                color = "#ffff4d"; // Желтый
+            } else if (val < 45) {
+                text = "Тревожно. Арсен хмурит брови.";
+                color = "#ffaa4d"; // Оранжевый
+            } else if (val < 55) {
+                text = "ВНИМАНИЕ: Уровень грусти критический!";
+                color = "#ff4d4d"; // Красный
+            } else {
+                text = "☢️ ПОЛНОЧЬ. ТОТАЛЬНАЯ ПЕЧАЛЬ. НЕ ТРОГАТЬ. ☢️";
+                color = "#ff0000"; // Ярко-красный
+            }
+
+            statusText.textContent = text;
+            statusText.style.color = color;
+        }
+
+        // Слушаем изменения слайдера
+        rangeInput.addEventListener('input', (e) => {
+            updateClock(e.target.value);
+        });
+
+        // Инициализация (Арсен пока весел)
+        updateClock(0);
+
+    </script>
+</body>
+</html>
